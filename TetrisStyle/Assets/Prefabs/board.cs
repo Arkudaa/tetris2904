@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 public class board : MonoBehaviour
 {
@@ -59,20 +60,73 @@ public class board : MonoBehaviour
     public int ClearLines()
     {
         int cleared = 0;
+        int[] lines = new int[height];
         for (int y = 0; y < height; y++)
         {
             if (IsLineFull(y))
             {
-                DeleteLine(y);
-                MoveLinesDown(y + 1);
-                y--;
+                //DeleteLine(y);
+                //MoveLinesDown(y + 1);
+                //y--;
+                lines[cleared] = y;
                 cleared++;
                 rowsound.Play();
+                
             }
+        }
+
+        if (cleared > 0)
+        {
+            canerashake.instance.Shake(0.12f, 0.08f);
+            StartCoroutine(ClearWithEffect(lines, cleared));
         }
         return cleared;
     }
 
+
+    IEnumerator ClearWithEffect(int[] lines, int count)
+    {
+        
+        for (int i = 0; i < count; i++)
+        {
+            Debug.Log("Leitud!");
+            int y = lines[i];
+
+            for (int x = 0; x < width; x++)
+            {
+                
+
+                if (grid[x,y] != null)
+
+                {
+                    
+                    var sr = grid[x, y].GetComponent<SpriteRenderer>();
+
+                    if (sr != null)
+                        Debug.Log("Leitud!");
+                    sr.color = Color.green;
+                }
+            }
+        }
+
+        yield return new WaitForSeconds(0.5f);
+        // Rea kustutamine
+        for(int i = 0; i < count; i++)
+        {
+            int y = lines[i];
+            for(int x = 0; x < width; x++)
+            {
+                Destroy(grid[x, y].gameObject);
+                grid[x, y] = null;
+            }
+        }
+
+        //Read liiguvad alla.
+        for(int i = 0; i < count; i++)
+        {
+            MoveLinesDown(lines[i] + 1);
+        }
+    }
 
     bool IsLineFull(int y)
     {
